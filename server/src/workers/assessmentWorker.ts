@@ -1,6 +1,5 @@
 import { Worker, Job } from 'bullmq';
 import { QUEUE_NAME } from '../lib/queue';
-import { createRedisClient } from '../lib/redis';
 import { getIO } from '../lib/socketIO';
 import { Assignment } from '../models/Assignment';
 import { GeneratedPaper } from '../models/GeneratedPaper';
@@ -78,11 +77,24 @@ async function processAssessmentJob(job: Job<AssessmentJobData>): Promise<string
 }
 
 export function startWorker(): void {
+  const redisUrl = process.env.REDIS_URL || 'redis://localhost:6379';
+  const isTLS = redisUrl.startsWith('rediss://');
+  const u = new URL(redisUrl);
+  const connection = {
+    host: u.hostname,
+    port: Number(u.port) || (isTLS ? 6380 : 6379),
+    ...(u.password ? { password: decodeURIComponent(u.password) } : {}),
+    ...(isTLS ? { tls: { rejectUnauthorized: false } } : {}),
+    maxRetriesPerRequest: null as null,
+    enableReadyCheck: false,
+    connectTimeout: 10000,
+  };
+
   const worker = new Worker<AssessmentJobData>(
     QUEUE_NAME,
     processAssessmentJob,
     {
-      connection: createRedisClient(),
+      connection,
       concurrency: 2,
     }
   );

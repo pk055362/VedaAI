@@ -78,7 +78,7 @@ export async function createAssignment(
       status: 'pending',
     });
 
-    let job: { id: string | undefined } = { id: 'pending' };
+    let jobId: string | undefined;
     try {
       const added = await Promise.race([
         assessmentQueue.add('generate', { assignmentId: assignment._id.toString() }),
@@ -86,7 +86,7 @@ export async function createAssignment(
           setTimeout(() => reject(new Error('Queue timeout')), 10000)
         ),
       ]);
-      job = added;
+      jobId = added.id;
     } catch (queueErr) {
       console.error('Queue add failed (will retry):', queueErr);
     }
@@ -94,7 +94,7 @@ export async function createAssignment(
     res.status(201).json({
       success: true,
       assignmentId: assignment._id.toString(),
-      jobId: job.id,
+      jobId,
       extractedPreview: extractedText.slice(0, 600),
       message: 'Assignment created. AI generation starting...',
     });
