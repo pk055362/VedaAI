@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+.next/
+dist/
+
+# Environment
+.env
+.env.local
+.env.production
+
+# Uploads (temp files)
+server/uploads/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Build
+server/dist/
+client/.next/
+client/out/
+
+# Editor
+.vscode/
+.idea/
+*.swp
+
+# Claude
+.claude/
